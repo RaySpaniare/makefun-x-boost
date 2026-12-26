@@ -1,28 +1,16 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// Boost X entry: print the four quote-post URLs handed in POSTS.json.
+import { readFileSync } from "node:fs";
 
-const botDir = process.env.MAKEFUN_BOT_DIR ?? fileURLToPath(new URL('.', import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const address = /^https:\/\/(?:x\.com|twitter\.com)\/([a-z0-9_]{1,15})\/status\/(\d+)$/i;
-const { posts } = JSON.parse(readFileSync(join(botDir, 'POSTS.json'), 'utf8'));
+const data = JSON.parse(readFileSync(new URL("./POSTS.json", import.meta.url), "utf8"));
+const raw: unknown = data.posts;
+if (!Array.isArray(raw)) throw new Error("POSTS.json: posts must be an array");
 
-if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
-  throw new Error('POSTS.json must list one to four published X post URLs.');
+// Keep only well-formed X status URLs, de-duplicated, at most four,
+// preserving the handed-in order so both runs write identical bytes.
+const statusUrl = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/;
+const posts = [...new Set(raw.filter((u): u is string => typeof u === "string" && statusUrl.test(u)))].slice(0, 4);
+if (posts.length === 0) throw new Error("POSTS.json: no valid post URLs");
+
+for (const url of posts) {
+  console.log(url);
 }
-
-const accounts = new Set<string>();
-const ids = new Set<string>();
-for (const post of posts) {
-  const match = typeof post === 'string' ? address.exec(post) : null;
-  if (!match) throw new Error('Invalid X post URL. Use its direct /status/ permalink.');
-  accounts.add(match[1].toLowerCase());
-  ids.add(match[2]);
-}
-
-if (accounts.size !== 1 || ids.size !== posts.length) {
-  throw new Error('Use distinct posts from a single account.');
-}
-
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, 'POSTS.json'), JSON.stringify({ posts }) + '\n');
