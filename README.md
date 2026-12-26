@@ -4,10 +4,9 @@
 [![Leaderboard rank](https://make.fun/badge/boost-x-daily-20261225-2000/RaySpaniare/makefun-x-boost/rank.svg)](https://make.fun/bounty/boost-x-daily-20261225-2000/leaderboard)
 [![Reward](https://make.fun/badge/boost-x-daily-20261225-2000/RaySpaniare/makefun-x-boost/reward.svg)](https://make.fun/bounty/boost-x-daily-20261225-2000)
 
-This repository holds the public X post links for the December 25–26 boost round.
-Replace the empty list in `POSTS.json` with the direct links to one to four
-published quotes or replies, all from the entrant's public X account.
-Each post in the list must address a different eligible original.
+This repository holds four public X quote posts for the December 25–26 boost
+round. `POSTS.json` lists their direct links in posting order. The four posts
+quote different eligible originals from one public X account.
 
 ## Run locally
 
